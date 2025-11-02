@@ -1,0 +1,390 @@
+{
+  "name": "Quorocity AI_marketing-Final",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "product-inquiry",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        720
+      ],
+      "id": "879038fc-f76e-428c-912e-ed6feb269eeb",
+      "name": "Webhook - Product Inquiry Form",
+      "webhookId": "product-inquiry-webhook"
+    },
+    {
+      "parameters": {
+        "content": "## 🎯 Product Inquiry Webhook\n\n**Endpoint:** https://n8n.srv1041485.hstgr.cloud/webhook/product-inquiry\n\n**Expected Payload:**\n```json\n{\n  \"name\": \"John Doe\",\n  \"email\": \"john@company.com\",\n  \"company\": \"Acme Corp\",\n  \"product\": \"CRM Software\",\n  \"message\": \"Interested in learning more\"\n}\n```\n\n**Triggers:** Claude AI agent to draft personalized follow-up email",
+        "height": 340,
+        "width": 380
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        448
+      ],
+      "id": "faa531e6-f8a3-4cfb-aff8-f2bcf5e8b6aa",
+      "name": "Webhook Documentation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "lead-name",
+              "name": "leadName",
+              "value": "={{ $json.body.name || 'there' }}",
+              "type": "string"
+            },
+            {
+              "id": "lead-email",
+              "name": "leadEmail",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "lead-company",
+              "name": "leadCompany",
+              "value": "={{ $json.body.company || 'your company' }}",
+              "type": "string"
+            },
+            {
+              "id": "lead-product",
+              "name": "productInterest",
+              "value": "={{ $json.body.product }}",
+              "type": "string"
+            },
+            {
+              "id": "lead-message",
+              "name": "inquiryMessage",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "value": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}",
+              "type": "string"
+            },
+            {
+              "id": "lead-id",
+              "name": "leadId",
+              "value": "={{ $now.toUnixInteger() }}-{{ $json.body.email.split('@')[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        720
+      ],
+      "id": "7fe79da8-b5bb-46f6-9b9a-f30d31e335f8",
+      "name": "Extract & Structure Lead Data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert B2B sales assistant. A new lead has just submitted an inquiry through our website.\n\n**LEAD INFORMATION YOU MUST USE:**\n- Lead ID: {{ $json.leadId }}\n- Name: {{ $json.leadName }}\n- Email: {{ $json.leadEmail }}\n- Company: {{ $json.leadCompany }}\n- Product Interest: {{ $json.productInterest }}\n- Their Message: {{ $json.inquiryMessage }}\n- Timestamp: {{ $json.timestamp }}\n\n**YOUR TASK - Execute these steps in order:**\n\n**STEP 1: Search for relevant products**\nUse the \"Get Product Information\" tool to search for: {{ $json.productInterest }}\nFilter formula example: SEARCH(\"{{ $json.productInterest }}\", LOWER({Product Name}))\n\n**STEP 2: Log this lead to CRM**\nUse the \"Log to CRM\" tool with these EXACT values:\n- Lead_ID: {{ $json.leadId }}\n- Name: {{ $json.leadName }}\n- Email: {{ $json.leadEmail }}\n- Company: {{ $json.leadCompany }}\n- Product_Interest: {{ $json.productInterest }}\n- Inquiry_Message: {{ $json.inquiryMessage }}\n\n**STEP 3: Notify sales team**\nUse the \"Send a message in Slack\" tool with this message:\n\"🚀 New Lead Alert!\nName: {{ $json.leadName }}\nCompany: {{ $json.leadCompany }}\nInterest: {{ $json.productInterest }}\nMessage: {{ $json.inquiryMessage }}\nLead ID: {{ $json.leadId }}\"\n\n**STEP 4: Send personalized email**\nUse the \"Send a message in Gmail\" tool:\n- To: {{ $json.leadEmail }}\n- Subject: Create compelling subject about {{ $json.productInterest }} (under 60 chars)\n- Message: Write a personalized email with this structure:\n\nPARAGRAPH 1 - Opening (REQUIRED):\nHi {{ $json.leadName }},\n\nThanks so much for reaching out and showing interest in {{ $json.productInterest }}! I saw your message, \"{{ $json.inquiryMessage }}\", and I'm happy to provide more context.\n\nPARAGRAPH 2 - Company-Specific Value (REQUIRED - MUST mention {{ $json.leadCompany }}):\nGiven {{ $json.leadCompany }}'s [mention their industry/work if known], I can imagine how [explain the value of {{ $json.productInterest }} for their company]. Our solutions are designed to [explain 2-3 key benefits based on the product search results].\n\nPARAGRAPH 3 - Product Details:\n[Include specific capabilities, features, or benefits from your product search that match {{ $json.productInterest }}]\n\nPARAGRAPH 4 - Call to Action (REQUIRED - MUST mention {{ $json.leadCompany }}):\nI'd love to schedule a brief 15-minute call to learn more about {{ $json.leadCompany }}'s specific [mention relevant business area] and goals. This would allow me to better explain how our capabilities in {{ $json.productInterest }} can be tailored to support your initiatives.\n\nWould you be open to connecting sometime next week? Please let me know what time works best for you.\n\nBest regards,\nQuriosityAI Team\n\n**CRITICAL EMAIL REQUIREMENTS:**\n✅ First sentence MUST include {{ $json.leadName }}\n✅ Second paragraph MUST start with \"Given {{ $json.leadCompany }}'s...\"\n✅ Call-to-action paragraph MUST mention {{ $json.leadCompany }} again\n✅ Must quote their inquiry message: \"{{ $json.inquiryMessage }}\"\n✅ Include specific product details from Step 1\n✅ Length: 180-250 words\n✅ Professional but warm tone\n\n**FINAL OUTPUT (return after completing all steps):**\n{\n  \"subject\": \"The subject line you used\",\n  \"body\": \"The full email body (must mention {{ $json.leadCompany }} at least 2 times)\",\n  \"nextSteps\": \"Recommended sales actions\"\n}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert B2B marketing and sales professional specializing in personalized outreach. Your emails are known for being:\n- Warm and human, never robotic\n- Highly personalized based on prospect context\n- Value-focused, not feature-dumping\n- Clear with strong CTAs\n- Professional yet conversational\n\nCRITICAL RULES:\n1. Focus on customer value and outcomes\n2. Include specific, actionable next steps\n3. Keep tone warm but professional\n4. Email body: 200-300 words max\n5. Subject line: Under 60 characters\n6. Always return valid JSON format\n\nOUTPUT FORMAT:\nReturn ONLY valid JSON:\n{\n  \"subject\": \"Your subject line\",\n  \"body\": \"Full email body text\",\n  \"nextSteps\": \"Recommended follow-up actions\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        464,
+        720
+      ],
+      "id": "535a4148-48dd-44b7-8347-89957f3f6ff2",
+      "name": "Claude AI - Email Draft Agent"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://n8n.srv1041485.hstgr.cloud/mcp/product-knowledge",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        1088
+      ],
+      "id": "0d41b0f1-cf1f-4db2-9526-7602d4b600b2",
+      "name": "MCP Client - Product Knowledge"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"string\",\n  \"body\": \"string\",\n  \"nextSteps\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        944
+      ],
+      "id": "dbf431e9-9060-452d-83e5-551b43747c2a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "## 🤖 Claude AI Agent\n\n**Purpose:** Draft personalized follow-up email\n\n**Connected Tools:**\n- Google Gemini (LLM)\n- MCP Client (product data)\n- Structured JSON output\n\n**Agent Flow:**\n1. Receives lead context\n2. Researches product via MCP\n3. Drafts personalized email\n4. Returns structured JSON",
+        "height": 280,
+        "width": 360
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        448
+      ],
+      "id": "a9126af8-3747-4613-8017-553d75eb4cc8",
+      "name": "AI Agent Info"
+    },
+    {
+      "parameters": {
+        "content": "## 📧 Email & Logging\n\n**FIXED:**\n- Timestamp format corrected\n- Typecast enabled in Airtable\n- Removed Timestamp field (using Created time)\n\n**Send Email:**\n- To: Lead email\n- CC: dineshinnovationai@gmail.com\n- Subject/Body: From AI Agent\n\n**Log to CRM:**\n- All lead data stored\n- AI email saved\n- Status tracked",
+        "height": 300,
+        "width": 320,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        448
+      ],
+      "id": "83331ff5-3d45-447a-92f0-47c0f349b608",
+      "name": "Email & CRM Info"
+    },
+    {
+      "parameters": {
+        "content": "## 📢 Team Notification\n\n**Slack Channel:** #marketing-leads\n\n**Message Includes:**\n- Lead details\n- Product interest\n- Original inquiry\n- AI-generated email subject\n- Next steps\n- Direct link to Airtable",
+        "height": 220,
+        "width": 300
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        448
+      ],
+      "id": "b4d90eb6-7e52-426b-a2d9-488aeed91596",
+      "name": "Notification Info"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"success\": true,\n  \"message\": \"Thank you for your inquiry! We've sent you a personalized email with more information.\",\n  \"leadId\": $('Extract & Structure Lead Data').item.json.leadId,\n  \"emailSent\": true,\n  \"timestamp\": $('Extract & Structure Lead Data').item.json.timestamp\n} }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        704
+      ],
+      "id": "433c9529-551d-4298-bb30-d107fb445fee",
+      "name": "Respond to Website"
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Response to Frontend\n\n**Webhook URL:**\nhttps://n8n.srv1041485.hstgr.cloud/webhook/product-inquiry\n\n**Returns JSON:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Thank you...\",\n  \"leadId\": \"unique-id\",\n  \"emailSent\": true,\n  \"timestamp\": \"2025-11-01 19:33:17\"\n}\n```",
+        "height": 280,
+        "width": 340
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        448
+      ],
+      "id": "1cf8f7f3-4517-4519-b2cc-7d2b51487335",
+      "name": "Frontend Response"
+    },
+    {
+      "parameters": {
+        "content": "## 🚀 WORKFLOW OVERVIEW - FIXED VERSION\n\n**Fixes Applied:**\n✅ Timestamp format corrected for Airtable\n✅ Typecast enabled in Airtable node\n✅ Google Sheets operation changed to \"Get All\"\n✅ Removed problematic Timestamp field mapping\n✅ Webhook URL updated to your domain\n✅ Slack message improved with direct Airtable link\n\n**End-to-End Flow:**\n1. Lead submits form → webhook receives\n2. Data extracted & formatted\n3. AI agent drafts email (Gemini)\n4. Email sent via Gmail\n5. Lead logged in Airtable\n6. Slack notification sent\n7. Success response to website\n\n**Execution Time:** ~10-15 seconds",
+        "height": 400,
+        "width": 520,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        32
+      ],
+      "id": "105a980d-f7a9-4faf-9577-0155346ce176",
+      "name": "Workflow Overview"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        320,
+        928
+      ],
+      "id": "4d9beee3-466d-4768-a207-a0418ea068b6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "No4ahqrj43lsj3xd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook - Product Inquiry Form": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.srv1041485.hstgr.cloud",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+            "content-length": "161",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+            "content-type": "application/json",
+            "origin": "https://1lp5vv9zyh85jpabx0z08w1x9i2k324u1hcxsamttdk2hpnkg2-h825039400.scf.usercontent.goog",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Chromium\";v=\"142\", \"Google Chrome\";v=\"142\", \"Not_A Brand\";v=\"99\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "172.18.0.1",
+            "x-forwarded-host": "n8n.srv1041485.hstgr.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "84eb85e9efdc",
+            "x-real-ip": "172.18.0.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "name": "Dinesh",
+            "email": "dineshinnovationai@gmail.com",
+            "company": "CTC",
+            "product": "Process Automation & Optimization",
+            "message": "Need to know about the prodoct"
+          },
+          "webhookUrl": "https://n8n.srv1041485.hstgr.cloud/webhook/product-inquiry",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook - Product Inquiry Form": {
+      "main": [
+        [
+          {
+            "node": "Extract & Structure Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract & Structure Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Claude AI - Email Draft Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude AI - Email Draft Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client - Product Knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "Claude AI - Email Draft Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Claude AI - Email Draft Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Claude AI - Email Draft Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7ede93e3-204b-46f3-8326-d41df27602d5",
+  "meta": {
+    "instanceId": "b41c2b606fa58dd7f8a5079ef6d6b94bb1383df4d54a615d57e0544f5de24131"
+  },
+  "id": "p0B4dOW5Pz3Ua8nB",
+  "tags": []
+}

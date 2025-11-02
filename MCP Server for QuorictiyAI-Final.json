@@ -1,0 +1,994 @@
+{
+  "name": "MCP Server for QuorictiyAI-Final",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "product-knowledge"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        64,
+        128
+      ],
+      "id": "f2dca174-3c04-4355-8761-de5035ba2ead",
+      "name": "MCP Server - Product Knowledge",
+      "webhookId": "mcp-product-knowledge-server",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## 🔧 MCP Server Configuration\n\n**FIXED:**\n- Changed operation to \"Get All\"\n- Added \"Return All Matches\" option\n- This should now load product data\n\n**Purpose:** Expose product knowledge to AI agent\n\n**Test:**\n1. Execute the Google Sheets node\n2. Check OUTPUT for product data\n3. If empty, verify:\n   - Sheet has data in Row 1+\n   - Headers are in Row 1\n   - Sheet name is \"Products\"",
+        "height": 300,
+        "width": 500,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d01e647c-22b9-44ff-8225-21c8a5737d82",
+      "name": "MCP Server Documentation"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "ccList": "dineshinnovationai@gmail.com",
+          "senderName": "QuriosityAI Marketing Team"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        432
+      ],
+      "id": "f6ca5d6d-bda4-43cd-b10e-f1e6539a0497",
+      "name": "Send a message in Gmail",
+      "webhookId": "103e6971-edae-4845-be51-837b756abecb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gdkKAEciTtVwghMV",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09Q2PENMSS",
+          "mode": "list",
+          "cachedResultName": "marketing-leads"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_Text', ``, 'string') }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        400
+      ],
+      "id": "ec0bde0d-6c51-4a27-afce-e8c011a5f4dd",
+      "name": "Send a message in Slack",
+      "webhookId": "9cc94d55-1312-492b-a1d3-daee5e6f7a73",
+      "credentials": {
+        "slackApi": {
+          "id": "60igSLCShoDz64XQ",
+          "name": "Slack account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app4jUZ1k40AEeETC",
+          "mode": "list",
+          "cachedResultName": "Marketing Leads CRM",
+          "cachedResultUrl": "https://airtable.com/app4jUZ1k40AEeETC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTb2X7ml4vI0KqP",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/app4jUZ1k40AEeETC/tblTb2X7ml4vI0KqP"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Email Sent": true,
+            "Lead ID": "={{ $('Extract & Structure Lead Data').item.json.leadId }}",
+            "Name": "={{ $('Extract & Structure Lead Data').item.json.leadName }}",
+            "Email": "={{ $('Extract & Structure Lead Data').item.json.leadEmail }}",
+            "Company": "={{ $('Extract & Structure Lead Data').item.json.leadCompany }}",
+            "Product Interest": "={{ $('Extract & Structure Lead Data').item.json.productInterest }}",
+            "Inquiry Message": "={{ $('Extract & Structure Lead Data').item.json.inquiryMessage }}",
+            "AI Email Subject": "={{ $('Claude AI - Email Draft Agent').item.json.output.subject }}",
+            "AI Email Body": "={{ $('Claude AI - Email Draft Agent').item.json.output.body }}",
+            "Status": "email_sent",
+            "Next Steps": "={{ $('Claude AI - Email Draft Agent').item.json.output.nextSteps }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product Interest",
+              "displayName": "Product Interest",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "CRM Software",
+                  "value": "CRM Software"
+                },
+                {
+                  "name": "Marketing Automation",
+                  "value": "Marketing Automation"
+                },
+                {
+                  "name": "Sales Analytics",
+                  "value": "Sales Analytics"
+                },
+                {
+                  "name": "Customer Support Platform",
+                  "value": "Customer Support Platform"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "AI Strategy & Consulting",
+                  "value": "AI Strategy & Consulting"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Inquiry Message",
+              "displayName": "Inquiry Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Email Subject",
+              "displayName": "AI Email Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Email Body",
+              "displayName": "AI Email Body",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "new_inquiry",
+                  "value": "new_inquiry"
+                },
+                {
+                  "name": "email_sent",
+                  "value": "email_sent"
+                },
+                {
+                  "name": "awaiting_response",
+                  "value": "awaiting_response"
+                },
+                {
+                  "name": "demo_scheduled",
+                  "value": "demo_scheduled"
+                },
+                {
+                  "name": "closed_won",
+                  "value": "closed_won"
+                },
+                {
+                  "name": "closed_lost",
+                  "value": "closed_lost"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Next Steps",
+              "displayName": "Next Steps",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Days Since Inquiry",
+              "displayName": "Days Since Inquiry",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Is Demo Scheduled?",
+              "displayName": "Is Demo Scheduled?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Product Catalog Details",
+              "displayName": "Product Catalog Details",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Products",
+              "displayName": "Products",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Quality Score (AI)",
+              "displayName": "Lead Quality Score (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Inquiry Summary (AI)",
+              "displayName": "Inquiry Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        368,
+        400
+      ],
+      "id": "a5a6ffa1-6e0c-4d01-8e33-2c60a1d01725",
+      "name": "Log to CRM",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2Mcc1bC3m1Gee4r2",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app4jUZ1k40AEeETC",
+          "mode": "list",
+          "cachedResultName": "Marketing Leads CRM",
+          "cachedResultUrl": "https://airtable.com/app4jUZ1k40AEeETC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluCUsG7vKakrXju",
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://airtable.com/app4jUZ1k40AEeETC/tbluCUsG7vKakrXju"
+        },
+        "filterByFormula": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Filter_By_Formula', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        128,
+        336
+      ],
+      "id": "133db7ac-65ae-4a87-8ce3-83e2b8545c60",
+      "name": "Get Product Information",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2Mcc1bC3m1Gee4r2",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "product-knowledge"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        304,
+        1344
+      ],
+      "id": "3db698bf-c8db-47d4-a52c-25b15b6ba48a",
+      "name": "MCP Server - Product Knowledge1",
+      "webhookId": "mcp-product-knowledge-server"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app4jUZ1k40AEeETC",
+          "mode": "list",
+          "cachedResultName": "Marketing Leads CRM"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbluCUsG7vKakrXju",
+          "mode": "list",
+          "cachedResultName": "Products"
+        },
+        "filterByFormula": "={{ $fromAI('Filter_By_Formula', 'SEARCH(\"automation\", LOWER({Product Name}))', 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        1568
+      ],
+      "id": "463dddcc-4282-42a8-b68a-76539db255ce",
+      "name": "Get Product Information1",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2Mcc1bC3m1Gee4r2",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI('To', '', 'string') }}",
+        "subject": "={{ $fromAI('Subject', '', 'string') }}",
+        "emailType": "text",
+        "message": "={{ $fromAI('Message', '', 'string') }}",
+        "options": {
+          "appendAttribution": false,
+          "ccList": "dineshinnovationai@gmail.com",
+          "senderName": "QuriosityAI Team"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        1568
+      ],
+      "id": "5731a602-98b1-4b2a-b204-fd6871d1ce85",
+      "name": "Send a message in Gmail1",
+      "webhookId": "1f77e813-8d45-4a9a-95e0-1fae5c213c55",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gdkKAEciTtVwghMV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09Q2PENMSS",
+          "mode": "list",
+          "cachedResultName": "marketing-leads"
+        },
+        "text": "={{ $fromAI('Message_Text', '🚀 New lead received!', 'string') }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        1600
+      ],
+      "id": "34ba05b6-c290-468c-8445-e0c2659c555d",
+      "name": "Send a message in Slack1",
+      "webhookId": "11f99e15-4c8a-4050-ab8a-ce79b04cdf3a",
+      "credentials": {
+        "slackApi": {
+          "id": "60igSLCShoDz64XQ",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 🔧 MCP Server - Product Knowledge\n\n**Exposes 4 Tools to AI Agent:**\n\n1. **Get Product Information** - Search Airtable products\n2. **Log to CRM** - Create lead record\n3. **Send Gmail** - Send personalized email\n4. **Send Slack** - Notify sales team\n\n**Key Fix:** All tools now use $fromAI() to receive parameters from AI agent, no references to external workflow nodes.\n\n**URL:** https://n8n.srv1041485.hstgr.cloud/mcp/product-knowledge",
+        "height": 280,
+        "width": 420,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        1104
+      ],
+      "id": "81a825a0-4efe-4c0f-82eb-136ddd56247d",
+      "name": "MCP Server Documentation1"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app4jUZ1k40AEeETC",
+          "mode": "list",
+          "cachedResultName": "Marketing Leads CRM",
+          "cachedResultUrl": "https://airtable.com/app4jUZ1k40AEeETC"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTb2X7ml4vI0KqP",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/app4jUZ1k40AEeETC/tblTb2X7ml4vI0KqP"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead ID": "={{ $fromAI('Lead_ID', '', 'string') }}",
+            "Name": "={{ $fromAI('Name', '', 'string') }}",
+            "Email": "={{ $fromAI('Email', '', 'string') }}",
+            "Company": "={{ $fromAI('Company', '', 'string') }}",
+            "Product Interest": "={{ $fromAI('Product_Interest', '', 'string') }}",
+            "Inquiry Message": "={{ $fromAI('Inquiry_Message', '', 'string') }}",
+            "Status": "new_inquiry",
+            "Email Sent": true,
+            "AI Email Subject": "={{ $fromAI('AI_Email_Subject', ``, 'string') }}",
+            "AI Email Body": "={{ $fromAI('AI_Email_Body', ``, 'string') }}",
+            "Next Steps": "={{ $fromAI('Next_Steps', ``, 'string') }}",
+            "Lead Source": "={{ $fromAI('Lead_Source', ``, 'string') }}",
+            "Products": "={{ $fromAI('Products', ``, 'string') }}",
+            "Lead Quality Score (AI)": "={{ $fromAI('Lead_Quality_Score__AI_', ``, 'string') }}",
+            "Inquiry Summary (AI)": "={{ $fromAI('Inquiry_Summary__AI_', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product Interest",
+              "displayName": "Product Interest",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "CRM Software",
+                  "value": "CRM Software"
+                },
+                {
+                  "name": "Marketing Automation",
+                  "value": "Marketing Automation"
+                },
+                {
+                  "name": "Sales Analytics",
+                  "value": "Sales Analytics"
+                },
+                {
+                  "name": "Customer Support Platform",
+                  "value": "Customer Support Platform"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                },
+                {
+                  "name": "AI Strategy & Consulting",
+                  "value": "AI Strategy & Consulting"
+                },
+                {
+                  "name": "Data Analytics & Insights",
+                  "value": "Data Analytics & Insights"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Inquiry Message",
+              "displayName": "Inquiry Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Email Subject",
+              "displayName": "AI Email Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Email Body",
+              "displayName": "AI Email Body",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "new_inquiry",
+                  "value": "new_inquiry"
+                },
+                {
+                  "name": "email_sent",
+                  "value": "email_sent"
+                },
+                {
+                  "name": "awaiting_response",
+                  "value": "awaiting_response"
+                },
+                {
+                  "name": "demo_scheduled",
+                  "value": "demo_scheduled"
+                },
+                {
+                  "name": "closed_won",
+                  "value": "closed_won"
+                },
+                {
+                  "name": "closed_lost",
+                  "value": "closed_lost"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Next Steps",
+              "displayName": "Next Steps",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Days Since Inquiry",
+              "displayName": "Days Since Inquiry",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Is Demo Scheduled?",
+              "displayName": "Is Demo Scheduled?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Product Catalog Details",
+              "displayName": "Product Catalog Details",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Products",
+              "displayName": "Products",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Quality Score (AI)",
+              "displayName": "Lead Quality Score (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Inquiry Summary (AI)",
+              "displayName": "Inquiry Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        336,
+        1680
+      ],
+      "id": "a0420667-2080-428f-9b48-e51a336e8418",
+      "name": "Log to CRM2",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2Mcc1bC3m1Gee4r2",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Slack": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to CRM": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Product Information": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Product Information1": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail1": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Slack1": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to CRM2": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server - Product Knowledge1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "364f42ce-3706-4338-8bed-8a36897af0be",
+  "meta": {
+    "instanceId": "b41c2b606fa58dd7f8a5079ef6d6b94bb1383df4d54a615d57e0544f5de24131"
+  },
+  "id": "dXAoL7tTlT7bAZMK",
+  "tags": []
+}
